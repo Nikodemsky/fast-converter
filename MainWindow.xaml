@@ -1,0 +1,320 @@
+<Window x:Class="PxRemConverter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fast Converter"
+        Icon="pack://application:,,,/app.ico"
+        Width="380"
+        SizeToContent="Height"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <!-- Etykiety między polami -->
+        <Style x:Key="Lbl" TargetType="TextBlock">
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+
+        <!-- Etykieta w polu (szer. / wys.) -->
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+
+        <!-- Nagłówek małymi literami nad sekcjami -->
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2,0,0,6"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+
+        <!-- Stopka z podpowiedzią -->
+        <Style x:Key="Foot" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,16,0,0"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="24,16,24,22">
+
+        <!-- Nagłówek: nazwa, język, motyw -->
+        <Grid Margin="0,0,0,18">
+            <TextBlock Text="Fast Converter"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource MutedBrush}"
+                       VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="LangBtn"
+                        Style="{StaticResource GhostButton}"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Margin="0,0,4,0"
+                        Click="LangToggle_Click"/>
+                <Button x:Name="ThemeBtn"
+                        Style="{StaticResource GhostButton}"
+                        Padding="8,4"
+                        Click="ThemeToggle_Click">
+                    <Viewbox Width="18" Height="18">
+                        <Canvas Width="24" Height="24">
+                            <!-- Wypełnienie: żarówka włączona (jasny motyw) -->
+                            <Path x:Name="BulbFill"
+                                  Fill="#FFC83D"
+                                  Data="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+                            <!-- Kontur i cokół; kolor ustawia ThemeManager/kod -->
+                            <Path x:Name="BulbOutline"
+                                  Stroke="{DynamicResource TextBrush}"
+                                  StrokeThickness="1.8"
+                                  StrokeLineJoin="Round"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Data="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z M9 20.5h6 M10.5 22.5h3"/>
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Tryb -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+            <RadioButton x:Name="ModeUnits" Content="{DynamicResource s_mode_units}" Style="{StaticResource Segment}" Checked="Mode_Changed"/>
+            <RadioButton x:Name="ModeAspect" Content="{DynamicResource s_mode_aspect}" Style="{StaticResource Segment}" Checked="Mode_Changed"/>
+            <RadioButton x:Name="ModePercent" Content="{DynamicResource s_mode_percent}" Style="{StaticResource Segment}" Checked="Mode_Changed"/>
+        </StackPanel>
+
+        <!-- ===== Tryb: jednostki ===== -->
+        <StackPanel x:Name="UnitsPanel">
+
+            <TextBlock Text="{DynamicResource s_value}" Style="{StaticResource Caption}"/>
+            <TextBox x:Name="InputBox"
+                     Style="{StaticResource FieldBox}"
+                     TextChanged="Input_Changed"
+                     PreviewMouseWheel="Wheel_Changed"
+                     Margin="0,0,0,8"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+                <RadioButton x:Name="UnitPx" Content="px" Style="{StaticResource Segment}" Checked="Unit_Changed"/>
+                <RadioButton x:Name="UnitRem" Content="rem" Style="{StaticResource Segment}" Checked="Unit_Changed"/>
+                <RadioButton x:Name="UnitEm" Content="em" Style="{StaticResource Segment}" Checked="Unit_Changed"/>
+            </StackPanel>
+
+            <TextBlock Text="{DynamicResource s_base_size}" Style="{StaticResource Caption}"/>
+            <TextBox x:Name="BaseBox"
+                     Style="{StaticResource FieldBox}"
+                     Width="120"
+                     FontSize="15"
+                     HorizontalAlignment="Left"
+                     TextChanged="Input_Changed"
+                     PreviewMouseWheel="Wheel_Changed"
+                     Margin="0,0,0,24"/>
+
+            <TextBlock Text="{DynamicResource s_result}" Style="{StaticResource Caption}" Margin="2,0,0,4"/>
+
+            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="px" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="PxText" Grid.Column="1" Text="—" FontSize="24" FontWeight="Light"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="CopyPxBtn" Grid.Column="2" MinWidth="92"
+                            Style="{StaticResource GhostButton}" Click="CopyPx_Click"/>
+                </Grid>
+            </Border>
+
+            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="rem" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="RemText" Grid.Column="1" Text="—" FontSize="24" FontWeight="Light"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="CopyRemBtn" Grid.Column="2" MinWidth="92"
+                            Style="{StaticResource GhostButton}" Click="CopyRem_Click"/>
+                </Grid>
+            </Border>
+
+            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="em" FontSize="13" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="EmText" Grid.Column="1" Text="—" FontSize="24" FontWeight="Light"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="CopyEmBtn" Grid.Column="2" MinWidth="92"
+                            Style="{StaticResource GhostButton}" Click="CopyEm_Click"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Style="{StaticResource Foot}" Text="{DynamicResource s_units_footer}"/>
+        </StackPanel>
+
+        <!-- ===== Tryb: proporcje ===== -->
+        <StackPanel x:Name="AspectPanel" Visibility="Collapsed">
+
+            <TextBlock Text="{DynamicResource s_original}" Style="{StaticResource Caption}"/>
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid>
+                    <TextBox x:Name="OrigW" Style="{StaticResource FieldBox}" TextChanged="OrigSize_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource s_width}"/>
+                </Grid>
+                <TextBlock Grid.Column="1" Text="×" FontSize="18" Margin="12,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                <Grid Grid.Column="2">
+                    <TextBox x:Name="OrigH" Style="{StaticResource FieldBox}" TextChanged="OrigSize_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource s_height}"/>
+                </Grid>
+            </Grid>
+            <ToggleButton x:Name="LockBtn"
+                          Content="{DynamicResource s_lock}"
+                          Style="{StaticResource SegmentToggle}"
+                          HorizontalAlignment="Left"
+                          Margin="0,0,0,20"
+                          Checked="Lock_Changed"
+                          Unchecked="Lock_Changed"/>
+
+            <TextBlock Text="{DynamicResource s_new}" Style="{StaticResource Caption}"/>
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid>
+                    <TextBox x:Name="NewW" Style="{StaticResource FieldBox}" TextChanged="NewW_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource s_width}"/>
+                </Grid>
+                <TextBlock Grid.Column="1" Text="×" FontSize="18" Margin="12,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                <Grid Grid.Column="2">
+                    <TextBox x:Name="NewH" Style="{StaticResource FieldBox}" TextChanged="NewH_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource s_height}"/>
+                </Grid>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <ToggleButton x:Name="AutoBtn"
+                              Content="{DynamicResource s_auto}"
+                              Style="{StaticResource SegmentToggle}"
+                              Margin="0,0,8,0"/>
+                <Button x:Name="ClearNewBtn"
+                        Content="{DynamicResource s_clear}"
+                        Style="{StaticResource GhostButton}"
+                        Click="ClearNew_Click"/>
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource Foot}" Text="{DynamicResource s_aspect_footer}"/>
+        </StackPanel>
+
+        <!-- ===== Tryb: procenty ===== -->
+        <StackPanel x:Name="PercentPanel" Visibility="Collapsed">
+
+            <!-- Procent z liczby: X% z Y = wynik -->
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="{DynamicResource s_t1}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="1.3*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="P1A" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource Lbl}" Text="{DynamicResource s_pct_of}"/>
+                    <TextBox x:Name="P1B" Grid.Column="2" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="3" Style="{StaticResource Lbl}" Text="{DynamicResource s_eq}"/>
+                    <TextBox x:Name="P1R" Grid.Column="4" Style="{StaticResource FieldBox}" FontSize="15" IsReadOnly="True"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Jakim procentem jednej liczby jest druga: X dla Y = wynik % -->
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="{DynamicResource s_t2}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="1.3*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="P2A" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource Lbl}" Text="{DynamicResource s_pct_for}"/>
+                    <TextBox x:Name="P2B" Grid.Column="2" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="3" Style="{StaticResource Lbl}" Text="{DynamicResource s_eq}"/>
+                    <TextBox x:Name="P2R" Grid.Column="4" Style="{StaticResource FieldBox}" FontSize="15" IsReadOnly="True"/>
+                    <TextBlock Grid.Column="5" Style="{StaticResource Lbl}" Text="%"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Dodaj procent do liczby: X + Y% = wynik -->
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="{DynamicResource s_t3}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="1.3*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="P3A" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource Lbl}" Text="+" Foreground="#E0401E"/>
+                    <TextBox x:Name="P3B" Grid.Column="2" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="3" Style="{StaticResource Lbl}" Text="{DynamicResource s_pct_eq}"/>
+                    <TextBox x:Name="P3R" Grid.Column="4" Style="{StaticResource FieldBox}" FontSize="15" IsReadOnly="True"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Odejmij procent od liczby: X - Y% = wynik -->
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="{DynamicResource s_t4}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="1.3*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="P4A" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource Lbl}" Text="−" Foreground="#2F5BEA"/>
+                    <TextBox x:Name="P4B" Grid.Column="2" Style="{StaticResource FieldBox}" FontSize="15" TextChanged="Percent_Changed" PreviewMouseWheel="Wheel_Changed"/>
+                    <TextBlock Grid.Column="3" Style="{StaticResource Lbl}" Text="{DynamicResource s_pct_eq}"/>
+                    <TextBox x:Name="P4R" Grid.Column="4" Style="{StaticResource FieldBox}" FontSize="15" IsReadOnly="True"/>
+                </Grid>
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource Foot}" Text="{DynamicResource s_pct_footer}"/>
+        </StackPanel>
+
+    </StackPanel>
+</Window>
