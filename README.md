@@ -2,6 +2,11 @@
 
 A minimalist converter for px / rem / em, image proportions, and percentage calculations. Windows, WPF, .NET Framework 4.8.
 
+![Screenshot 1](/screenshots/screenshot-1.png) &nbsp; ![Screenshot 2](/screenshots/screenshot-2.png) <br>
+
+![Screenshot 3](/screenshots/screenshot-3.png) 
+
+
 ## Requirements
 - Visual Studio 2022 with the **.NET desktop development** workload
 - Nothing needs to be installed on the target machine: .NET Framework 4.8 is built into Windows 10 and 11.
